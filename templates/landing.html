@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FotoWeb Live - Platform Live DSLR Tethering & Marketplace Foto Acara</title>
+    <style>
+      :root {
+        /* Palet Warna Solid (Tanpa Gradasi) */
+        --navy-bg: #07101c;
+        --navy-surface: #0e1f35;
+        --navy-card: #12253f;
+        --navy-card-hover: #172f4e;
+        --navy-border: #1e3756;
+        --navy-border-light: #2c4c74;
+
+        --cream-secondary: #e0d8cb;
+        --cream-muted: #b8ada0;
+        --cream-dark: #8f8475;
+
+        --orange-accent: #ff6b00;
+        --orange-hover: #ff7d1a;
+        --orange-subtle: rgba(255, 107, 0, 0.12);
+
+        --text-primary: #f8fafc;
+        --text-secondary: #9da9b9;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        background-color: var(--navy-bg);
+        color: var(--text-primary);
+        line-height: 1.6;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      /* Navbar */
+      .navbar {
+        background-color: var(--navy-surface);
+        border-bottom: 1px solid var(--navy-border);
+        position: sticky;
+        top: 0;
+        z-index: 50;
+      }
+      .nav-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 14px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .brand-logo {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.4px;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .brand-logo span {
+        color: var(--orange-accent);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
+      .nav-link {
+        font-size: 14px;
+        color: var(--text-secondary);
+        font-weight: 500;
+        transition: color 0.15s ease;
+      }
+      .nav-link:hover {
+        color: var(--cream-secondary);
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      /* Buttons (Vercel Style: Solid, Crisp 1px Border) */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 9px 18px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        border: 1px solid transparent;
+      }
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn-primary {
+        background-color: var(--orange-accent);
+        color: #ffffff;
+        border-color: var(--orange-accent);
+      }
+      .btn-primary:hover {
+        background-color: var(--orange-hover);
+        border-color: var(--orange-hover);
+      }
+
+      .btn-secondary {
+        background-color: var(--navy-surface);
+        color: var(--cream-secondary);
+        border-color: var(--navy-border);
+      }
+      .btn-secondary:hover {
+        background-color: var(--navy-card);
+        border-color: var(--cream-dark);
+        color: #ffffff;
+      }
+
+      .btn-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+
+      /* Container */
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* Hero Section */
+      .hero-section {
+        padding: 80px 0 60px;
+        text-align: center;
+      }
+
+      .badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background-color: var(--navy-surface);
+        border: 1px solid var(--navy-border);
+        color: var(--cream-secondary);
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        margin-bottom: 24px;
+      }
+      .dot-pulse {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: var(--orange-accent);
+      }
+
+      .hero-title {
+        font-size: 48px;
+        font-weight: 800;
+        letter-spacing: -1.2px;
+        line-height: 1.15;
+        color: var(--text-primary);
+        max-width: 900px;
+        margin: 0 auto 20px;
+      }
+      .hero-title em {
+        font-style: normal;
+        color: var(--orange-accent);
+      }
+
+      .hero-sub {
+        font-size: 18px;
+        color: var(--text-secondary);
+        max-width: 680px;
+        margin: 0 auto 36px;
+        font-weight: 400;
+      }
+
+      .hero-cta-group {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+      }
+
+      .hero-trust-bar {
+        display: flex;
+        justify-content: center;
+        gap: 24px;
+        font-size: 13px;
+        color: var(--cream-muted);
+        font-family: ui-monospace, monospace;
+        margin-top: 18px;
+        flex-wrap: wrap;
+      }
+
+      /* Architecture Pipeline (3 Langkah Sederhana) */
+      .pipeline-section {
+        margin: 60px 0;
+      }
+      .pipeline-card {
+        background-color: var(--navy-surface);
+        border: 1px solid var(--navy-border);
+        border-radius: 8px;
+        padding: 32px 28px;
+      }
+      .section-label {
+        font-size: 11px;
+        font-family: ui-monospace, monospace;
+        letter-spacing: 1px;
+        color: var(--orange-accent);
+        text-transform: uppercase;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      .section-heading {
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.6px;
+        margin-bottom: 24px;
+      }
+
+      .pipeline-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+      @media (max-width: 820px) {
+        .pipeline-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .step-item {
+        background-color: var(--navy-card);
+        border: 1px solid var(--navy-border);
+        border-radius: 6px;
+        padding: 22px;
+      }
+      .step-num {
+        display: inline-block;
+        font-family: ui-monospace, monospace;
+        font-size: 12px;
+        font-weight: 700;
+        background-color: var(--navy-surface);
+        color: var(--cream-secondary);
+        padding: 3px 8px;
+        border-radius: 4px;
+        border: 1px solid var(--navy-border);
+        margin-bottom: 12px;
+      }
+      .step-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 8px;
+      }
+      .step-desc {
+        font-size: 13px;
+        color: var(--text-secondary);
+        line-height: 1.5;
+      }
+
+      /* Photographers List Section (Untuk Pembeli) */
+      .photographers-section {
+        margin: 70px 0;
+      }
+      .photographers-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .photographers-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 20px;
+      }
+      .photographer-card {
+        background-color: var(--navy-surface);
+        border: 1px solid var(--navy-border);
+        border-radius: 8px;
+        padding: 24px;
+        transition: border-color 0.15s ease;
+      }
+      .photographer-card:hover {
+        border-color: var(--cream-secondary);
+      }
+      .photographer-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 6px;
+        background-color: var(--navy-card);
+        border: 1px solid var(--navy-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        margin-bottom: 14px;
+      }
+      .photographer-name {
+        font-size: 17px;
+        font-weight: 700;
+        color: #ffffff;
+      }
+      .photographer-meta {
+        font-size: 12px;
+        color: var(--cream-muted);
+        font-family: ui-monospace, monospace;
+        margin-bottom: 14px;
+      }
+      .event-box {
+        background-color: var(--navy-card);
+        border: 1px solid var(--navy-border);
+        border-radius: 6px;
+        padding: 12px;
+        margin-bottom: 16px;
+      }
+      .event-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #ffffff;
+      }
+      .event-desc {
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin-top: 2px;
+      }
+
+      /* Bento Features */
+      .bento-section {
+        margin: 70px 0;
+      }
+      .bento-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 20px;
+      }
+      .bento-card {
+        background-color: var(--navy-surface);
+        border: 1px solid var(--navy-border);
+        border-radius: 8px;
+        padding: 24px;
+      }
+      .bento-icon {
+        font-size: 24px;
+        margin-bottom: 12px;
+      }
+      .bento-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 6px;
+      }
+      .bento-desc {
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      /* Modal (Pilihan Role & Clerk Trigger) */
+      .modal-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background-color: rgba(7, 16, 28, 0.85);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .modal-backdrop.active {
+        display: flex;
+      }
+      .modal-dialog {
+        background-color: var(--navy-surface);
+        border: 1px solid var(--navy-border);
+        border-radius: 8px;
+        max-width: 540px;
+        width: 100%;
+        overflow: hidden;
+      }
+      .modal-header {
+        padding: 18px 24px;
+        border-bottom: 1px solid var(--navy-border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .modal-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #ffffff;
+      }
+      .modal-close {
+        background: transparent;
+        border: none;
+        color: var(--text-secondary);
+        font-size: 18px;
+        cursor: pointer;
+      }
+      .modal-close:hover {
+        color: #ffffff;
+      }
+      .modal-body {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .role-card-btn {
+        background-color: var(--navy-card);
+        border: 1px solid var(--navy-border);
+        border-radius: 6px;
+        padding: 18px;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .role-card-btn:hover {
+        background-color: var(--navy-card-hover);
+        border-color: var(--orange-accent);
+      }
+      .role-icon {
+        font-size: 28px;
+        line-height: 1;
+      }
+      .role-name {
+        font-size: 15px;
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .role-desc {
+        font-size: 12px;
+        color: var(--text-secondary);
+        line-height: 1.4;
+      }
+
+      .clerk-info-box {
+        background-color: var(--navy-bg);
+        border: 1px solid var(--navy-border);
+        border-radius: 6px;
+        padding: 12px;
+        font-size: 12px;
+        color: var(--cream-secondary);
+        font-family: ui-monospace, monospace;
+      }
+
+      /* Footer */
+      footer {
+        border-top: 1px solid var(--navy-border);
+        padding: 40px 0;
+        margin-top: 80px;
+        background-color: var(--navy-surface);
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+      .footer-wrap {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+    </style>
+
+    <!-- Clerk JavaScript SDK (CDN) -->
+    {% if clerk_config.is_configured %}
+    <script
+      async
+      crossorigin="anonymous"
+      data-clerk-publishable-key="{{ clerk_config.publishable_key }}"
+      src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@latest/dist/clerk.browser.js"
+      type="text/javascript"
+    ></script>
+    {% endif %}
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="nav-container">
+        <a href="/" class="brand-logo">
+          📸 FotoWeb<span>Live</span>
+        </a>
+
+        <div class="nav-links">
+          <a href="#cara-kerja" class="nav-link">Cara Kerja</a>
+          <a href="#fotografer" class="nav-link">Daftar Fotografer</a>
+          <a href="#fitur" class="nav-link">Fitur Platform</a>
+        </div>
+
+        <div class="nav-actions">
+          <a href="/gallery" class="btn btn-secondary btn-sm">Buka Galeri Langsung</a>
+          <button class="btn btn-primary btn-sm" onclick="openRoleModal()">Get Started →</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="badge-pill">
+          <span class="dot-pulse"></span>
+          REAL-TIME DSLR TETHERING & PAID EVENT PHOTO MARKETPLACE
+        </div>
+
+        <h1 class="hero-title">
+          Jepret Kamera DSLR, Tayang Detik Itu Juga. <em>Terjual Otomatis ke Tamu.</em>
+        </h1>
+
+        <p class="hero-sub">
+          Platform galeri foto live untuk pernikahan dan acara profesional. Foto berpindah langsung dari kamera ke layar tamu, dilindungi watermark otomatis, dan dapat dibeli secara instan tanpa ribet.
+        </p>
+
+        <div class="hero-cta-group">
+          <button class="btn btn-primary" style="padding: 12px 24px; font-size: 15px;" onclick="openRoleModal()">
+            Mulai Sekarang (Get Started) →
+          </button>
+          <a href="/gallery?as_user=fotografer" class="btn btn-secondary" style="padding: 12px 24px; font-size: 15px;">
+            Demo Studio Fotografer
+          </a>
+        </div>
+
+        <div class="hero-trust-bar">
+          <span>✓ Zero-Setup USB Tethering</span>
+          <span>•</span>
+          <span>✓ Watermark Real-Time Otomatis</span>
+          <span>•</span>
+          <span>✓ Keranjang Terisolasi Per Tamu</span>
+          <span>•</span>
+          <span>✓ Pembayaran QRIS Terverifikasi Server</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pipeline Cara Kerja (Solid Vercel-Style 3 Steps) -->
+    <section id="cara-kerja" class="pipeline-section">
+      <div class="container">
+        <div class="pipeline-card">
+          <div class="section-label">Alur Kerja Sistem</div>
+          <h2 class="section-heading">Dari Shutter Kamera hingga Master Diterima Tamu</h2>
+
+          <div class="pipeline-grid">
+            <div class="step-item">
+              <span class="step-num">01. TETHERING DSLR</span>
+              <h3 class="step-title">Kamera Menjepret</h3>
+              <p class="step-desc">
+                Fotografer memotret dengan kamera Canon, Sony, atau Nikon yang terhubung via kabel USB. File foto langsung terdeteksi seketika ke sistem.
+              </p>
+            </div>
+
+            <div class="step-item">
+              <span class="step-num">02. SEPARASI PRIVAT & PREVIEW</span>
+              <h3 class="step-title">Pemisahan Master</h3>
+              <p class="step-desc">
+                Sistem otomatis membagi foto: Master asli disimpan di folder privat yang aman, sedangkan versi web ber-watermark disiarkan live via WebSocket ke layar tamu.
+              </p>
+            </div>
+
+            <div class="step-item">
+              <span class="step-num">03. PEMBAYARAN & UNDUH</span>
+              <h3 class="step-title">Beli & Unduh Bersih</h3>
+              <p class="step-desc">
+                Tamu memilih foto ke keranjang pribadinya, membayar via QRIS. Setelah server memverifikasi lunas, akses unduh master resolusi tinggi terbuka.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Photographers Directory Section (Untuk Pembeli / Tamu) -->
+    <section id="fotografer" class="photographers-section">
+      <div class="container">
+        <div class="photographers-header">
+          <div>
+            <div class="section-label">Katalog Acara & Fotografer</div>
+            <h2 class="section-heading" style="margin-bottom:0;">Pilih Fotografer & Acara yang Ingin Dilihat</h2>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="openRoleModal('buyer')">
+            Masuk dengan Google (Tamu) →
+          </button>
+        </div>
+
+        <div class="photographers-grid">
+          {% for p in photographers %}
+          <div class="photographer-card">
+            <div class="photographer-avatar">📸</div>
+            <div class="photographer-name">{{ p.name }}</div>
+            <div class="photographer-meta">Fotografer Resmi • ID: #{{ p.id }}</div>
+
+            <div class="event-box">
+              <div class="event-title">{{ p.event_name or 'Wedding & Live Event' }}</div>
+              <div class="event-desc">{{ p.event_description or 'Dokumentasi live DSLR acara' }}</div>
+              <div style="font-size:11px; color:var(--orange-accent); font-family:monospace; margin-top:6px;">
+                🔴 {{ p.photo_count or 0 }} Foto Live Tersedia
+              </div>
+            </div>
+
+            <a
+              href="/gallery?event_id={{ p.event_id or 'wedding-budi-ani' }}&as_user=ani_buyer"
+              class="btn btn-primary btn-sm"
+              style="width: 100%;"
+            >
+              Buka Galeri Foto Acara Ini →
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Grid Fitur Platform -->
+    <section id="fitur" class="bento-section">
+      <div class="container">
+        <div class="section-label">Fitur Utama</div>
+        <h2 class="section-heading">Didesain untuk Kebutuhan Live Event Skala Penuh</h2>
+
+        <div class="bento-grid">
+          <div class="bento-card">
+            <div class="bento-icon">⚡</div>
+            <h3 class="bento-title">WebSocket Live Broadcast</h3>
+            <p class="bento-desc">
+              Foto baru yang dijepret langsung meluncur ke ponsel seluruh tamu tanpa perlu me-refresh halaman web.
+            </p>
+          </div>
+
+          <div class="bento-card">
+            <div class="bento-icon">🔒</div>
+            <h3 class="bento-title">Keamanan Zero-Trust Server</h3>
+            <p class="bento-desc">
+              File master asli dikunci rapat. Akses unduh divalidasi ketat di sisi server berdasarkan status lunas pesanan.
+            </p>
+          </div>
+
+          <div class="bento-card">
+            <div class="bento-icon">🛒</div>
+            <h3 class="bento-title">Keranjang Belanja Terisolasi</h3>
+            <p class="bento-desc">
+              Pilihan foto Tamu A tidak akan pernah tercampur dengan Tamu B, bahkan saat ratusan foto live baru terus mengalir.
+            </p>
+          </div>
+
+          <div class="bento-card">
+            <div class="bento-icon">📊</div>
+            <h3 class="bento-title">Rekapitulasi Omzet Real-Time</h3>
+            <p class="bento-desc">
+              Fotografer dapat memantau pendapatan bersih, jumlah lembar terjual, dan status transaksi secara langsung di dashboard.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modal Pilihan Akses & Clerk Auth Popup -->
+    <div id="role-modal" class="modal-backdrop" onclick="closeRoleModal(event)">
+      <div class="modal-dialog" onclick="event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title">Pilih Akses Masuk Anda</div>
+          <button class="modal-close" onclick="closeRoleModal()">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <p style="font-size: 13px; color: var(--text-secondary);">
+            Silakan pilih bagaimana Anda ingin menggunakan platform FotoWeb Live hari ini:
+          </p>
+
+          <!-- Opsi 1: Fotografer -->
+          <div class="role-card-btn" onclick="selectRoleAndLogin('photographer')">
+            <div class="role-icon">📸</div>
+            <div style="flex: 1;">
+              <div class="role-name">
+                <span>Sebagai Fotografer</span>
+                <span style="font-size: 11px; color: var(--orange-accent); font-family: monospace;">KREATOR</span>
+              </div>
+              <p class="role-desc">
+                Kelola event, hubungkan kabel kamera DSLR via USB, atur harga jual foto, dan pantau omzet transaksi secara live.
+              </p>
+            </div>
+          </div>
+
+          <!-- Opsi 2: Pembeli / Tamu -->
+          <div class="role-card-btn" onclick="selectRoleAndLogin('buyer')">
+            <div class="role-icon">🛒</div>
+            <div style="flex: 1;">
+              <div class="role-name">
+                <span>Sebagai Pembeli / Pengunjung</span>
+                <span style="font-size: 11px; color: var(--cream-secondary); font-family: monospace;">TAMU</span>
+              </div>
+              <p class="role-desc">
+                Cukup masuk dengan akun Google (tanpa ribet mendaftar manual), langsung telusuri galeri foto live, pilih foto, dan unduh master bersih setelah bayar.
+              </p>
+            </div>
+          </div>
+
+          <!-- Indikator Status Clerk -->
+          <div class="clerk-info-box">
+            {% if clerk_config.is_configured %}
+            <span>🟢 Clerk Auth Aktif: Modal login Google / Email resmi Clerk akan muncul otomatis.</span>
+            {% else %}
+            <span>⚙️ Mode Simulasi: Kunci <code>CLERK_PUBLISHABLE_KEY</code> di <code>.env</code> masih placeholder. Klik opsi di atas untuk langsung masuk ke dashboard yang dipilih.</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <div class="container footer-wrap">
+        <div>
+          <strong>FotoWeb Live</strong> • Platform Live Tethering DSLR & Marketplace Foto
+        </div>
+        <div>
+          Palet: Navy Blue <code>#07101C</code> • Cream <code>#E0D8CB</code> • Accent <code>#FF6B00</code>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const isClerkConfigured = {{ 'true' if clerk_config.is_configured else 'false' }};
+      let clerkInstance = null;
+
+      // Inisialisasi Clerk jika SDK tersedia
+      window.addEventListener("load", async () => {
+        if (window.Clerk && isClerkConfigured) {
+          try {
+            await window.Clerk.load();
+            clerkInstance = window.Clerk;
+            console.log("[Clerk] SDK initialized successfully");
+
+            // Jika pengguna sudah login sebelumnya di Clerk
+            if (clerkInstance.user) {
+              console.log("[Clerk] Pengguna aktif:", clerkInstance.user.primaryEmailAddress?.emailAddress);
+            }
+          } catch (err) {
+            console.error("[Clerk Load Error]", err);
+          }
+        }
+      });
+
+      function openRoleModal(defaultRole) {
+        document.getElementById("role-modal").classList.add("active");
+      }
+
+      function closeRoleModal(e) {
+        document.getElementById("role-modal").classList.remove("active");
+      }
+
+      // Handler Pemilihan Role & Clerk Login
+      async function selectRoleAndLogin(intendedRole) {
+        // Simpan intended role di localStorage
+        localStorage.setItem("fotoweb_intended_role", intendedRole);
+
+        // Jika Clerk sudah live dan terkonfigurasi dengan publishable key asli
+        if (clerkInstance && isClerkConfigured) {
+          closeRoleModal();
+          clerkInstance.openSignIn({
+            afterSignInUrl: `/api/auth/clerk-callback?role=${intendedRole}`,
+            afterSignUpUrl: `/api/auth/clerk-callback?role=${intendedRole}`,
+          });
+          return;
+        }
+
+        // Mode Demo / Fallback Instan (Saat keys di .env masih placeholder)
+        if (intendedRole === "photographer") {
+          document.cookie = "fotoweb_user_id=1; path=/; max-age=604800; SameSite=Lax";
+          window.location.href = "/gallery?event_id=wedding-budi-ani&as_user=1";
+        } else {
+          document.cookie = "fotoweb_user_id=2; path=/; max-age=604800; SameSite=Lax";
+          window.location.href = "/gallery?event_id=wedding-budi-ani&as_user=2";
+        }
+      }
+    </script>
+  </body>
+</html>

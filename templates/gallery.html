@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ event.name }} - FotoWeb Live Marketplace</title>
+    <style>
+      :root {
+        --bg-main: #0c0d12;
+        --bg-card: #141721;
+        --bg-card-hover: #1c2130;
+        --border-color: #272d40;
+        --text-primary: #f8fafc;
+        --text-secondary: #94a3b8;
+        --accent: #3b82f6;
+        --accent-glow: rgba(59, 130, 246, 0.35);
+        --accent-green: #10b981;
+        --accent-amber: #f59e0b;
+        --accent-purple: #8b5cf6;
+        --accent-red: #ef4444;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        background: var(--bg-main);
+        color: var(--text-primary);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* Visual Shutter Flash Effect */
+      #camera-flash-overlay {
+        position: fixed;
+        inset: 0;
+        background: white;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 9999;
+        transition: opacity 0.08s ease-out;
+      }
+      #camera-flash-overlay.flashing {
+        opacity: 0.85;
+        transition: none;
+      }
+
+      /* Top Navbar: Role Switcher & Branding */
+      .top-navbar {
+        background: #08090d;
+        border-bottom: 1px solid #1e2433;
+        padding: 10px 24px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        font-size: 13px;
+      }
+
+      .user-switcher-box {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #141721;
+        padding: 4px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+      }
+      .user-switcher-label {
+        color: var(--text-secondary);
+        font-size: 11px;
+      }
+      .user-pill-btn {
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--text-secondary);
+        padding: 4px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+        font-size: 11px;
+        font-weight: 600;
+        transition: all 0.15s ease;
+      }
+      .user-pill-btn.active {
+        background: var(--accent);
+        color: white;
+      }
+      .user-pill-btn.active.photographer {
+        background: #8b5cf6;
+      }
+
+      /* Header DSLR Tethering Control Bar (Khusus Fotografer) */
+      header {
+        background: #11141e;
+        border-bottom: 1px solid var(--border-color);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        backdrop-filter: blur(12px);
+      }
+
+      .header-content {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 12px 20px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .brand-box {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .badge {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 9px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .badge-connected {
+        background: rgba(16, 185, 129, 0.15);
+        color: #34d399;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+      }
+      .badge-disconnected {
+        background: rgba(239, 68, 68, 0.15);
+        color: #f87171;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+      }
+      .pulse-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+        box-shadow: 0 0 8px currentColor;
+        animation: pulse 1.6s infinite;
+      }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.4; transform: scale(0.85); }
+      }
+
+      /* Camera HUD */
+      .camera-hud {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: rgba(0, 0, 0, 0.4);
+        border: 1px solid var(--border-color);
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-family: monospace;
+        color: var(--text-secondary);
+      }
+      .camera-hud strong {
+        color: #fff;
+      }
+
+      /* Buttons */
+      button {
+        cursor: pointer;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        transition: all 0.15s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      button:active {
+        transform: scale(0.97);
+      }
+
+      .btn-shutter {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+        padding: 9px 18px;
+        font-size: 14px;
+        box-shadow: 0 2px 12px rgba(239, 68, 68, 0.4);
+      }
+      .btn-auto {
+        background: #1e293b;
+        color: #e2e8f0;
+        border: 1px solid #334155;
+      }
+      .btn-auto.active {
+        background: rgba(245, 158, 11, 0.2);
+        color: #fbbf24;
+        border-color: rgba(245, 158, 11, 0.5);
+      }
+      .btn-secondary {
+        background: #1e293b;
+        color: #cbd5e1;
+        border: 1px solid #334155;
+      }
+      .btn-secondary:hover {
+        background: #334155;
+        color: #fff;
+      }
+
+      /* Layout */
+      .layout-container {
+        max-width: 1400px;
+        margin: 20px auto;
+        padding: 0 20px;
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        gap: 24px;
+        align-items: start;
+      }
+      @media (max-width: 980px) {
+        .layout-container {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Photographer Revenue Dashboard Box */
+      .revenue-dashboard {
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.12) 0%, rgba(59, 130, 246, 0.08) 100%);
+        border: 1px solid rgba(139, 92, 246, 0.3);
+        border-radius: 12px;
+        padding: 18px 22px;
+        margin-bottom: 22px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+      }
+      .rev-stat-item span {
+        font-size: 12px;
+        color: #c4b5fd;
+        display: block;
+        margin-bottom: 4px;
+      }
+      .rev-stat-item strong {
+        font-size: 22px;
+        color: #fff;
+        font-weight: 800;
+      }
+
+      /* Dropzone Area */
+      .tether-dropzone {
+        background: rgba(30, 41, 59, 0.3);
+        border: 2px dashed #334155;
+        border-radius: 12px;
+        padding: 16px;
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      /* Photo Grid */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+      }
+
+      /* Photo Card */
+      .card {
+        background: var(--bg-card);
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+      .card:hover {
+        transform: translateY(-3px);
+        border-color: #3b4256;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+      }
+      .card.new-arrival {
+        animation: cardPopIn 0.5s ease-out;
+      }
+      @keyframes cardPopIn {
+        0% { opacity: 0; transform: scale(0.92) translateY(-10px); }
+        100% { opacity: 1; transform: scale(1) translateY(0); }
+      }
+
+      .card-media-wrap {
+        position: relative;
+        width: 100%;
+        height: 205px;
+        background: #000;
+        cursor: pointer;
+        overflow: hidden;
+      }
+      .card-media-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.3s ease;
+      }
+      .card:hover .card-media-wrap img {
+        transform: scale(1.03);
+      }
+
+      /* Watermark Tag Overlay */
+      .watermark-pill {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        background: rgba(220, 38, 38, 0.85);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 800;
+        padding: 3px 8px;
+        border-radius: 4px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+      }
+      .purchased-pill {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        background: rgba(16, 185, 129, 0.9);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 800;
+        padding: 3px 8px;
+        border-radius: 4px;
+        letter-spacing: 0.5px;
+      }
+
+      .card-badge-camera {
+        position: absolute;
+        bottom: 8px;
+        left: 8px;
+        background: rgba(0, 0, 0, 0.75);
+        color: #f1f5f9;
+        font-size: 11px;
+        font-family: monospace;
+        padding: 3px 8px;
+        border-radius: 4px;
+      }
+
+      .card-body {
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+      }
+      .card-title {
+        font-weight: 600;
+        font-size: 14px;
+        color: #fff;
+        margin-bottom: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .card-exif {
+        font-size: 11px;
+        font-family: monospace;
+        color: #94a3b8;
+        margin-bottom: 12px;
+      }
+
+      .card-footer {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .price {
+        color: #38bdf8;
+        font-weight: 700;
+        font-size: 15px;
+      }
+
+      .btn-add-cart {
+        background: #1e293b;
+        color: #93c5fd;
+        border: 1px solid #334155;
+        font-size: 12px;
+        padding: 7px 12px;
+        flex: 1;
+        justify-content: center;
+      }
+      .btn-add-cart.in-cart {
+        background: rgba(59, 130, 246, 0.2);
+        color: #60a5fa;
+        border-color: #3b82f6;
+      }
+      .btn-download-master {
+        background: var(--accent-green);
+        color: #fff;
+        font-size: 12px;
+        padding: 7px 12px;
+        flex: 1;
+        justify-content: center;
+        text-decoration: none;
+      }
+
+      /* Sidebar & Orders */
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        position: sticky;
+        top: 80px;
+      }
+
+      .sidebar-box {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 18px;
+      }
+      .box-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 14px;
+      }
+      .box-header h3 {
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .cart-total-box {
+        background: rgba(59, 130, 246, 0.08);
+        border: 1px solid rgba(59, 130, 246, 0.2);
+        padding: 12px;
+        border-radius: 8px;
+        margin: 14px 0;
+        text-align: center;
+      }
+      .cart-total-amount {
+        font-size: 22px;
+        font-weight: 800;
+        color: #60a5fa;
+      }
+
+      .btn-checkout {
+        width: 100%;
+        background: var(--accent);
+        color: white;
+        justify-content: center;
+        padding: 10px;
+        font-size: 14px;
+      }
+
+      /* Order List Items */
+      .order-item-card {
+        background: #0d1017;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 10px;
+        font-size: 12px;
+      }
+      .order-status-badge {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 4px;
+      }
+      .status-pending {
+        background: rgba(245, 158, 11, 0.2);
+        color: #fbbf24;
+      }
+      .status-paid {
+        background: rgba(16, 185, 129, 0.2);
+        color: #34d399;
+      }
+
+      .btn-pay-now {
+        background: #10b981;
+        color: white;
+        padding: 6px 10px;
+        font-size: 11px;
+        margin-top: 8px;
+        width: 100%;
+        justify-content: center;
+      }
+
+      /* Modal */
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.88);
+        z-index: 1000;
+        backdrop-filter: blur(8px);
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .modal-overlay.active {
+        display: flex;
+      }
+      .modal-content {
+        background: #141721;
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        max-width: 860px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+      }
+      .modal-header {
+        padding: 14px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--border-color);
+      }
+      .modal-body {
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .modal-preview-img {
+        width: 100%;
+        max-height: 500px;
+        object-fit: contain;
+        background: #000;
+        border-radius: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Flash Overlay -->
+    <div id="camera-flash-overlay"></div>
+
+    <!-- Top Navbar: Role & User Identity Switcher -->
+    <nav class="top-navbar">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <a href="/" style="font-size:12px; color:var(--text-secondary); text-decoration:none; padding:3px 8px; border-radius:4px; border:1px solid #1e2433; background:#141721;">
+          ← Beranda
+        </a>
+        <span style="font-weight:700; color:#fff;">📸 FotoWeb Marketplace</span>
+        <span style="color:#64748b;">•</span>
+        <span style="color:#94a3b8;">{{ event.name }}</span>
+      </div>
+
+      <div class="user-switcher-box">
+        <span class="user-switcher-label">Beralih User (Role):</span>
+        {% for u in all_users %}
+        <a
+          href="/switch-user/{{ u.id }}?event_id={{ event.id }}"
+          class="user-pill-btn {% if u.id == current_user.id %}active {% if u.role == 'photographer' %}photographer{% endif %}{% endif %}"
+          onclick="switchUser(event, {{ u.id }})"
+          style="text-decoration:none;"
+        >
+          {% if u.role == 'photographer' %}📸{% else %}🛒{% endif %} {{ u.name }}
+        </a>
+        {% endfor %}
+      </div>
+    </nav>
+
+    <!-- Header: DSLR Control Bar (Tampil jika role Fotografer, atau Mode Pemantau untuk Pembeli) -->
+    <header>
+      <div class="header-content">
+        <div class="brand-box">
+          <div class="brand-title">
+            <span id="camera-status-badge" class="badge {% if camera.is_connected %}badge-connected{% else %}badge-disconnected{% endif %}">
+              <span class="pulse-dot"></span>
+              <span id="camera-status-text">
+                {% if camera.is_connected %}DSLR Live Tethered{% else %}DSLR Offline{% endif %}
+              </span>
+            </span>
+          </div>
+
+          <div class="camera-hud">
+            <span><strong>{{ camera.camera_model }}</strong></span>
+            <span style="color:#334155;">|</span>
+            <span>🔋 {{ camera.battery_pct }}%</span>
+            <span style="color:#334155;">|</span>
+            <span>ISO {{ camera.iso }} • {{ camera.shutter_speed }} • {{ camera.aperture }}</span>
+            <span style="color:#334155;">|</span>
+            <span>🎞️ #{{ camera.shutter_count }}</span>
+          </div>
+        </div>
+
+        {% if current_user.role == 'photographer' %}
+        <!-- Kontrol Eksklusif Fotografer -->
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button class="btn-shutter" onclick="triggerShutter()" title="Jepret foto manual (Tekan SPACEBAR)">
+            🔴 Jepret DSLR <kbd style="background:rgba(0,0,0,0.3); padding:2px 5px; border-radius:4px; font-size:10px;">SPACE</kbd>
+          </button>
+          <button id="btn-auto-shutter" class="btn-auto {% if camera.is_auto_running %}active{% endif %}" onclick="toggleAutoShutter()">
+            ⚡ Auto-Jepret ({{ camera.auto_interval_seconds }}s)
+          </button>
+          <button class="btn-secondary" onclick="toggleConnection()">🔌 USB</button>
+        </div>
+        {% else %}
+        <!-- Banner Info Tamu / Pembeli -->
+        <div style="font-size:13px; color:#38bdf8; display:flex; align-items:center; gap:6px;">
+          <span class="pulse-dot" style="background:#10b981;"></span>
+          Foto baru dari kamera fotografer langsung tayang live di galeri Anda.
+        </div>
+        {% endif %}
+      </div>
+    </header>
+
+    <div class="layout-container">
+      <main>
+        {% if current_user.role == 'photographer' and revenue_recap %}
+        <!-- Dashboard Rekapitulasi Pendapatan Fotografer -->
+        <section class="revenue-dashboard">
+          <div class="rev-stat-item">
+            <span>Total Pendapatan Lunas</span>
+            <strong style="color:#34d399;">Rp {{ "{:,}".format(revenue_recap.total_revenue).replace(",", ".") }}</strong>
+          </div>
+          <div class="rev-stat-item">
+            <span>Pesanan Terbayar</span>
+            <strong>{{ revenue_recap.paid_orders_count }} Transaksi</strong>
+          </div>
+          <div class="rev-stat-item">
+            <span>Total Foto Terjual</span>
+            <strong>{{ revenue_recap.total_photos_sold }} Lembar</strong>
+          </div>
+        </section>
+
+        <!-- Tethering Drag & Drop Zone -->
+        <div class="tether-dropzone" id="dropzone">
+          <p>📥 <strong>Tethering Folder:</strong> Salin foto dari software kamera ke <code>./camera_incoming/</code> atau seret file foto JPG/PNG ke area ini.</p>
+        </div>
+        {% endif %}
+
+        <!-- Toolbar Galeri -->
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <h2 style="font-size:18px; font-weight:700;">Live Feed Foto DSLR (<span id="total-photo-count">{{ photos | length }}</span>)</h2>
+          <span style="font-size:12px; color:var(--text-secondary);">Watermark aktif pada pratinjau belum lunas</span>
+        </div>
+
+        <!-- Grid Foto -->
+        <div class="grid" id="photo-grid">
+          {% for photo in photos %}
+          <div
+            class="card"
+            id="photo-{{ photo.id }}"
+            data-id="{{ photo.id }}"
+            data-price="{{ photo.price }}"
+            data-purchased="{{ 1 if photo.is_purchased else 0 }}"
+            data-in-cart="{{ 1 if photo.is_in_cart else 0 }}"
+          >
+            <div class="card-media-wrap" onclick="openLightbox('{{ photo.preview_url }}', '{{ photo.title }}', '{{ photo.price }}', '{{ photo.camera_model }}', {{ photo.id }}, {{ 1 if photo.can_download else 0 }})">
+              <img src="{{ photo.preview_url }}" alt="{{ photo.title }}" loading="lazy" />
+
+              {% if photo.is_purchased %}
+              <div class="purchased-pill">✅ SUDAH DIBELI</div>
+              {% else %}
+              <div class="watermark-pill">PREVIEW WATERMARK</div>
+              {% endif %}
+
+              <div class="card-badge-camera">📷 {{ photo.camera_model }}</div>
+            </div>
+
+            <div class="card-body">
+              <div class="card-title" title="{{ photo.title }}">{{ photo.title }}</div>
+              <div class="card-exif">ISO {{ photo.iso }} • {{ photo.shutter_speed }} • {{ photo.aperture }}</div>
+
+              <div class="card-footer">
+                <div class="price">Rp {{ "{:,}".format(photo.price).replace(",", ".") }}</div>
+
+                {% if current_user.role == 'photographer' %}
+                <!-- Aksi Fotografer: Unduh Master Langsung & Edit Harga -->
+                <a href="/api/photos/{{ photo.id }}/download" class="btn-download-master" target="_blank" title="Unduh File Master Bersih">
+                  ⬇️ Master
+                </a>
+                {% elif photo.is_purchased %}
+                <!-- Aksi Pembeli: Sudah Lunas -> Tombol Download Terbuka -->
+                <a href="/api/photos/{{ photo.id }}/download" class="btn-download-master" target="_blank">
+                  ⬇️ Unduh Master Asli
+                </a>
+                {% else %}
+                <!-- Aksi Pembeli: Belum Lunas -> Masukkan Keranjang -->
+                <button
+                  type="button"
+                  id="btn-cart-{{ photo.id }}"
+                  class="btn-add-cart {% if photo.is_in_cart %}in-cart{% endif %}"
+                  onclick="toggleCart({{ photo.id }})"
+                >
+                  {% if photo.is_in_cart %}✓ Di Keranjang{% else %}+ Keranjang{% endif %}
+                </button>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </main>
+
+      <!-- Sidebar: Keranjang & Riwayat Pesanan Pribadi User -->
+      <aside class="sidebar">
+        <!-- Kotak Keranjang Belanja -->
+        <div class="sidebar-box">
+          <div class="box-header">
+            <h3>Keranjang ({{ current_user.name.split(' ')[0] }})</h3>
+            <span class="badge" style="background:#1e293b; color:#94a3b8;" id="cart-item-count">{{ cart.count }} Foto</span>
+          </div>
+
+          <div id="cart-items-list" style="max-height:160px; overflow-y:auto; margin-bottom:10px;">
+            {% for it in cart.cart_items %}
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px; color:#cbd5e1;">
+              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:180px;">{{ it.title }}</span>
+              <span style="color:#38bdf8;">Rp {{ "{:,}".format(it.price).replace(",", ".") }}</span>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="cart-total-box">
+            <div style="font-size:11px; color:#93c5fd;">Total Keranjang</div>
+            <div class="cart-total-amount" id="cart-total-display">Rp {{ "{:,}".format(cart.total_amount).replace(",", ".") }}</div>
+          </div>
+
+          <button class="btn-checkout" onclick="checkoutCart()" {% if cart.count == 0 %}disabled style="opacity:0.5;"{% endif %}>
+            💳 Checkout Pesanan
+          </button>
+        </div>
+
+        <!-- Kotak Riwayat Pesanan & Konfirmasi Bayar (Server-Side) -->
+        <div class="sidebar-box">
+          <div class="box-header">
+            <h3>Pesanan Saya</h3>
+            <span style="font-size:11px; color:#94a3b8;">Verifikasi Server</span>
+          </div>
+
+          <div id="orders-list">
+            {% if orders | length == 0 %}
+            <p style="font-size:12px; color:var(--text-secondary); text-align:center; padding:12px 0;">Belum ada pesanan aktif.</p>
+            {% endif %}
+
+            {% for ord in orders %}
+            <div class="order-item-card" id="order-card-{{ ord.id }}">
+              <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                <strong style="color:#fff;">{{ ord.id }}</strong>
+                <span class="order-status-badge {% if ord.status == 'paid' %}status-paid{% else %}status-pending{% endif %}">
+                  {{ ord.status.upper() }}
+                </span>
+              </div>
+              <div style="display:flex; justify-content:space-between; color:#94a3b8;">
+                <span>{{ ord.order_items | length }} Foto • {{ ord.payment_method }}</span>
+                <strong style="color:#38bdf8;">Rp {{ "{:,}".format(ord.total_amount).replace(",", ".") }}</strong>
+              </div>
+
+              {% if ord.status == 'pending' %}
+              <!-- Tombol Simulasi Pembayaran Sisi Server (Webhook Mock) -->
+              <button class="btn-pay-now" onclick="simulatePayment('{{ ord.id }}')">
+                ⚡ Konfirmasi Pembayaran (Lunas)
+              </button>
+              {% else %}
+              <div style="font-size:11px; color:#34d399; margin-top:6px;">✓ Lunas pada {{ ord.paid_at }}</div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Lightbox Modal -->
+    <div id="lightbox-modal" class="modal-overlay" onclick="closeLightbox()">
+      <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-header">
+          <strong id="modal-title">Detail Foto</strong>
+          <button class="btn-secondary" style="padding:4px 8px;" onclick="closeLightbox()">✕</button>
+        </div>
+        <div class="modal-body">
+          <img id="modal-img" class="modal-preview-img" src="" alt="Preview" />
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div id="modal-camera" style="font-size:12px; color:#94a3b8;"></div>
+              <div id="modal-price" style="font-size:18px; font-weight:800; color:#38bdf8; margin-top:2px;"></div>
+            </div>
+            <div id="modal-action-box"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const eventId = "{{ event.id }}";
+      const currentUserId = {{ current_user.id }};
+      const currentUserRole = "{{ current_user.role }}";
+      const flashEl = document.getElementById("camera-flash-overlay");
+      const gridEl = document.getElementById("photo-grid");
+
+      function formatRupiah(num) {
+        return "Rp " + Number(num || 0).toLocaleString("id-ID");
+      }
+
+      function triggerVisualFlash() {
+        flashEl.classList.add("flashing");
+        setTimeout(() => flashEl.classList.remove("flashing"), 80);
+      }
+
+      // Switch User Role Instantly (Client cookie + Server redirect)
+      async function switchUser(event, userId) {
+        if (event && event.preventDefault) event.preventDefault();
+        document.cookie = "fotoweb_user_id=" + userId + "; path=/; max-age=604800; SameSite=Lax";
+        try {
+          await fetch(`/api/auth/switch-user/${userId}`, { method: "POST" });
+        } catch (e) {
+          console.warn("fetch switch-user fallback:", e);
+        }
+        window.location.href = `/gallery?event_id=${encodeURIComponent(eventId)}&as_user=${userId}`;
+      }
+
+      // Shutter Trigger (Fotografer)
+      async function triggerShutter() {
+        triggerVisualFlash();
+        const res = await fetch(`/api/camera/trigger?event_id=${encodeURIComponent(eventId)}`, {
+          method: "POST"
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          alert(err.detail || err.error || "Gagal menjepret");
+        }
+      }
+
+      async function toggleConnection() {
+        const res = await fetch(`/api/camera/connect?event_id=${encodeURIComponent(eventId)}`, { method: "POST" });
+        const data = await res.json();
+        updateHUD(data);
+      }
+
+      async function toggleAutoShutter() {
+        const res = await fetch(`/api/camera/toggle-auto?event_id=${encodeURIComponent(eventId)}`, { method: "POST" });
+        const data = await res.json();
+        updateHUD(data);
+      }
+
+      function updateHUD(camera) {
+        if (!camera) return;
+        const btnAuto = document.getElementById("btn-auto-shutter");
+        if (btnAuto) {
+          btnAuto.classList.toggle("active", Boolean(camera.is_auto_running));
+        }
+      }
+
+      // Cart Actions (Buyer)
+      async function toggleCart(photoId) {
+        const card = document.getElementById(`photo-${photoId}`);
+        const isInCart = card.dataset.inCart === "1";
+        const endpoint = isInCart ? `/api/cart/remove/${photoId}` : `/api/cart/add/${photoId}`;
+
+        const res = await fetch(endpoint, { method: "POST" });
+        if (res.ok) {
+          card.dataset.inCart = isInCart ? "0" : "1";
+          const btn = document.getElementById(`btn-cart-${photoId}`);
+          if (btn) {
+            btn.classList.toggle("in-cart", !isInCart);
+            btn.textContent = !isInCart ? "✓ Di Keranjang" : "+ Keranjang";
+          }
+          refreshCartSidebar();
+        }
+      }
+
+      async function refreshCartSidebar() {
+        const res = await fetch(`/api/cart?event_id=${encodeURIComponent(eventId)}`);
+        const cart = await res.json();
+        document.getElementById("cart-item-count").textContent = `${cart.count} Foto`;
+        document.getElementById("cart-total-display").textContent = formatRupiah(cart.total_amount);
+
+        const list = document.getElementById("cart-items-list");
+        list.innerHTML = cart.items.map(it => `
+          <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px; color:#cbd5e1;">
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:180px;">${it.title}</span>
+            <span style="color:#38bdf8;">${formatRupiah(it.price)}</span>
+          </div>
+        `).join("");
+
+        const checkoutBtn = document.querySelector(".btn-checkout");
+        if (checkoutBtn) {
+          checkoutBtn.disabled = cart.count === 0;
+          checkoutBtn.style.opacity = cart.count === 0 ? "0.5" : "1";
+        }
+      }
+
+      async function checkoutCart() {
+        const res = await fetch(`/api/orders/checkout?event_id=${encodeURIComponent(eventId)}`, {
+          method: "POST"
+        });
+        if (res.ok) {
+          alert("✓ Pesanan berhasil dibuat! Silakan konfirmasi pembayaran untuk membuka akses unduh master.");
+          window.location.reload();
+        } else {
+          const err = await res.json();
+          alert(err.detail || "Gagal checkout");
+        }
+      }
+
+      // Server-Side Payment Simulation
+      async function simulatePayment(orderId) {
+        const res = await fetch(`/api/orders/${orderId}/pay-simulation`, {
+          method: "POST"
+        });
+        if (res.ok) {
+          alert(`✓ Pembayaran order ${orderId} terverifikasi oleh server!\nAkses unduh foto resolusi master telah dibuka.`);
+          window.location.reload();
+        }
+      }
+
+      // Lightbox Modal
+      function openLightbox(url, title, price, camera, photoId, canDownload) {
+        document.getElementById("modal-title").textContent = title;
+        document.getElementById("modal-img").src = url;
+        document.getElementById("modal-camera").textContent = `Kamera: ${camera}`;
+        document.getElementById("modal-price").textContent = formatRupiah(price);
+
+        const actionBox = document.getElementById("modal-action-box");
+        if (canDownload) {
+          actionBox.innerHTML = `
+            <a href="/api/photos/${photoId}/download" class="btn-download-master" target="_blank">
+              ⬇️ Unduh Master Resolusi Penuh
+            </a>
+          `;
+        } else {
+          actionBox.innerHTML = `
+            <span style="font-size:12px; color:#ef4444; font-weight:600;">
+              🔒 Belum dibeli (Watermarked Preview)
+            </span>
+          `;
+        }
+
+        document.getElementById("lightbox-modal").classList.add("active");
+      }
+
+      function closeLightbox() {
+        document.getElementById("lightbox-modal").classList.remove("active");
+      }
+
+      // SPACEBAR shortcut for shutter (Fotografer)
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space" && currentUserRole === "photographer" && e.target.tagName !== "INPUT") {
+          e.preventDefault();
+          triggerShutter();
+        } else if (e.code === "Escape") {
+          closeLightbox();
+        }
+      });
+
+      // WebSocket Connection
+      const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+      const wsUrl = `${protocol}//${location.host}/ws/${encodeURIComponent(eventId)}`;
+      const ws = new WebSocket(wsUrl);
+
+      ws.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+        if (msg.type === "NEW_PHOTO") {
+          triggerVisualFlash();
+          // Tambahkan kartu baru secara real-time di posisi teratas
+          const p = msg.photo;
+          if (document.getElementById(`photo-${p.id}`)) return;
+
+          const card = document.createElement("div");
+          card.className = "card new-arrival";
+          card.id = `photo-${p.id}`;
+          card.dataset.id = p.id;
+          card.dataset.price = p.price;
+          card.dataset.purchased = "0";
+          card.dataset.inCart = "0";
+
+          card.innerHTML = `
+            <div class="card-media-wrap" onclick="openLightbox('${p.preview_url}', '${p.title}', '${p.price}', '${p.camera_model}', ${p.id}, ${currentUserRole === 'photographer' ? 1 : 0})">
+              <img src="${p.preview_url}" alt="${p.title}" loading="lazy" />
+              <div class="watermark-pill">PREVIEW WATERMARK</div>
+              <div class="card-badge-camera">📷 ${p.camera_model}</div>
+            </div>
+            <div class="card-body">
+              <div class="card-title">${p.title}</div>
+              <div class="card-exif">ISO ${p.iso} • ${p.shutter_speed} • ${p.aperture}</div>
+              <div class="card-footer">
+                <div class="price">${formatRupiah(p.price)}</div>
+                ${currentUserRole === 'photographer'
+                  ? `<a href="/api/photos/${p.id}/download" class="btn-download-master" target="_blank">⬇️ Master</a>`
+                  : `<button type="button" id="btn-cart-${p.id}" class="btn-add-cart" onclick="toggleCart(${p.id})">+ Keranjang</button>`
+                }
+              </div>
+            </div>
+          `;
+          gridEl.prepend(card);
+          const totalEl = document.getElementById("total-photo-count");
+          if (totalEl) totalEl.textContent = Number(totalEl.textContent || 0) + 1;
+        } else if (msg.type === "ORDER_PAID") {
+          if (msg.user_id === currentUserId) {
+            window.location.reload();
+          }
+        }
+      };
+    </script>
+  </body>
+</html>

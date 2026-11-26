@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="100%" height="100%">
+  <defs>
+    <!-- Background Gradient Seni Fotografi -->
+    <linearGradient id="grad_1043" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1c1917" />
+      <stop offset="50%" stop-color="#451a03" />
+      <stop offset="100%" stop-color="#78350f" />
+    </linearGradient>
+
+    <!-- Radial Glow Effect -->
+    <radialGradient id="glow_1043" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.45" />
+      <stop offset="60%" stop-color="#f59e0b" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.8" />
+    </radialGradient>
+
+    <!-- Vignette Efek Lensa -->
+    <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
+      <stop offset="50%" stop-color="#000000" stop-opacity="0" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.65" />
+    </radialGradient>
+  </defs>
+
+  <!-- Base Photo Canvas -->
+  <rect width="1200" height="800" fill="url(#grad_1043)" />
+  <rect width="1200" height="800" fill="url(#glow_1043)" />
+
+  <!-- Bokeh Orbs (Shallow Depth of Field f/1.2 - f/1.8) -->
+  <g id="bokeh">
+      <circle cx="612" cy="310" r="47" fill="#f59e0b" opacity="0.3" />
+      <circle cx="479" cy="672" r="66" fill="#f59e0b" opacity="0.23" />
+      <circle cx="508" cy="526" r="56" fill="#f59e0b" opacity="0.2" />
+      <circle cx="1047" cy="238" r="109" fill="#f59e0b" opacity="0.24" />
+      <circle cx="819" cy="371" r="30" fill="#f59e0b" opacity="0.19" />
+      <circle cx="692" cy="490" r="43" fill="#f59e0b" opacity="0.3" />
+      <circle cx="521" cy="637" r="52" fill="#f59e0b" opacity="0.18" />
+      <circle cx="713" cy="190" r="79" fill="#f59e0b" opacity="0.23" />
+      <circle cx="965" cy="293" r="53" fill="#f59e0b" opacity="0.36" />
+      <circle cx="680" cy="680" r="52" fill="#f59e0b" opacity="0.14" />
+      <circle cx="162" cy="630" r="87" fill="#f59e0b" opacity="0.26" />
+      <circle cx="218" cy="483" r="97" fill="#f59e0b" opacity="0.13" />
+      <circle cx="673" cy="241" r="88" fill="#f59e0b" opacity="0.15" />
+      <circle cx="362" cy="671" r="51" fill="#f59e0b" opacity="0.15" />
+      <circle cx="350" cy="199" r="41" fill="#f59e0b" opacity="0.15" />
+      <circle cx="300" cy="228" r="85" fill="#f59e0b" opacity="0.3" />
+  </g>
+
+  <!-- Vignette Lensa Fotografi -->
+  <rect width="1200" height="800" fill="url(#vignette)" />
+
+  <!-- Elemen Visual Center / Komposisi -->
+  <g transform="translate(600, 370)">
+    <!-- Aura Lingkaran Fokus -->
+    <circle r="160" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="8 6" opacity="0.4" />
+    <circle r="90" fill="#f59e0b" opacity="0.15" />
+    
+    <!-- Ikon Subjek Momen -->
+    <text text-anchor="middle" dominant-baseline="central" font-size="76" y="-10">💍</text>
+    
+    <!-- Label Momen & Tema -->
+    <text text-anchor="middle" y="90" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="700" font-size="28" fill="#ffffff" letter-spacing="1">
+      Akad Nikah - Janji Suci
+    </text>
+    <text text-anchor="middle" y="125" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="400" font-size="16" fill="#e2e8f0" opacity="0.85">
+      Momen sakral pengucapan ijab kabul dengan pencahayaan hangat dan khidmat.
+    </text>
+  </g>
+
+  <!-- DSLR Viewfinder HUD: Titik Fokus AF & Grid -->
+  <!-- Crosshair Focus Point -->
+  <g stroke="#ffffff" stroke-width="1.5" opacity="0.45">
+    <line x1="580" y1="400" x2="620" y2="400" />
+    <line x1="600" y1="380" x2="600" y2="420" />
+    <!-- Sudut frame fokus -->
+    <path d="M 570 380 L 570 370 L 580 370" fill="none" />
+    <path d="M 630 380 L 630 370 L 620 370" fill="none" />
+    <path d="M 570 420 L 570 430 L 580 430" fill="none" />
+    <path d="M 630 420 L 630 430 L 620 430" fill="none" />
+  </g>
+
+  <!-- Header Viewfinder Info (Autofocus & Battery) -->
+  <g font-family="'SF Mono', 'Courier New', monospace" font-size="14" fill="#ffffff" opacity="0.75">
+    <text x="40" y="45">● RAW [FINE] | ONE SHOT AF</text>
+    <text x="1160" y="45" text-anchor="end">BATTERY: 🔋 94% | SD1: RAW</text>
+  </g>
+
+  <!-- Bottom Photographic Metadata Strip (EXIF Overlay) -->
+  <rect x="0" y="730" width="1200" height="70" fill="#000000" opacity="0.8" />
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" fill="#ffffff">
+    <!-- Camera Model & Frame Number -->
+    <text x="40" y="768" font-size="18" font-weight="700" fill="#f59e0b">
+      📷 Canon EOS R6 Mark II
+    </text>
+    <text x="320" y="768" font-size="15" fill="#94a3b8">
+      RF 50mm F1.2 L USM
+    </text>
+
+    <!-- Exposure Parameters: Shutter, Aperture, ISO -->
+    <g font-family="'SF Mono', monospace" font-size="14" fill="#f1f5f9" font-weight="600">
+      <text x="640" y="768">SS: 1/250s</text>
+      <text x="760" y="768">AV: f/1.8</text>
+      <text x="860" y="768">ISO 400</text>
+    </g>
+
+    <!-- File Info & Timestamp -->
+    <text x="1160" y="768" text-anchor="end" font-size="13" fill="#cbd5e1" font-family="'SF Mono', monospace">
+      IMG_1043.svg • 2026-11-26 19:28:13
+    </text>
+  </g>
+
+  <!-- Watermark Diagonal Preview Galeri Publik -->
+  <g opacity="0.32" transform="rotate(-28 600 400)">
+    <rect x="-200" y="340" width="1600" height="110" fill="#000000" opacity="0.75" />
+    <text x="600" y="415" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="900" font-size="44" fill="#ffffff" text-anchor="middle" letter-spacing="10">
+      PREVIEW WATERMARK • BELUM LUNAS
+    </text>
+  </g>
+</svg>
